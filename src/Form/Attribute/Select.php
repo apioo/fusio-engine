@@ -30,7 +30,7 @@ use Attribute;
  * @link    https://www.fusio-project.org
  * @internal
  */
-#[Attribute(Attribute::TARGET_FUNCTION)]
+#[Attribute(Attribute::TARGET_FUNCTION | Attribute::IS_REPEATABLE)]
 class Select
 {
     /**
