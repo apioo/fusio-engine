@@ -67,6 +67,7 @@ class AttributeTest extends TestCase
         return [
             [__DIR__ . '/resource/action.php'],
             [__DIR__ . '/resource/action_class.php'],
+            [__DIR__ . '/resource/action_qualified.php'],
             [__DIR__ . '/resource/action_unqualified.php'],
         ];
     }
