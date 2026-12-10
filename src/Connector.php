@@ -35,7 +35,7 @@ class Connector implements ConnectorInterface
     private Factory\ConnectionInterface $factory;
 
     /**
-     * @var array<string|int, Model\ConnectionInterface>
+     * @var array<string|int, mixed>
      */
     private array $connections = [];
 
@@ -55,14 +55,27 @@ class Connector implements ConnectorInterface
         }
 
         $connection = $this->repository->get($connectionId);
-
-        if ($connection instanceof Model\ConnectionInterface) {
-            $parameters = new Parameters($connection->getConfig());
-
-            return $this->connections[$connectionId] = $this->factory->factory($connection->getClass())->getConnection($parameters);
-        } else {
+        if (!$connection instanceof Model\ConnectionInterface) {
             throw new ConnectionNotFoundException('Could not find connection ' . $connectionId);
         }
+
+        // a connection can be requested by id or name, we cache the instance under both keys so that every caller
+        // receives the same instance i.e. a transaction which was started on a connection covers all callers
+        $id = $connection->getId();
+        $name = $connection->getName();
+
+        if (isset($this->connections[$id])) {
+            $instance = $this->connections[$id];
+        } else {
+            $parameters = new Parameters($connection->getConfig());
+            $instance = $this->factory->factory($connection->getClass())->getConnection($parameters);
+        }
+
+        $this->connections[$id] = $instance;
+        $this->connections[$name] = $instance;
+        $this->connections[$connectionId] = $instance;
+
+        return $instance;
     }
 
     public function clear(): void

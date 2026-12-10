@@ -59,6 +59,25 @@ class ConnectorTest extends TestCase
         $this->assertInstanceOf(\stdClass::class, $connector->getConnection('foo'));
     }
 
+    public function testGetConnectionSameInstance(): void
+    {
+        $repository = $this->getRepository();
+        $factory    = $this->getConnectionFactory();
+        $connector  = new Connector($repository, $factory);
+
+        // the connection is requested by id and name, both must return the same instance
+        $byId = $connector->getConnection(1);
+        $byName = $connector->getConnection('foo');
+        $byStringId = $connector->getConnection('1');
+
+        $this->assertSame($byId, $byName);
+        $this->assertSame($byId, $byStringId);
+
+        $connector->clear();
+
+        $this->assertNotSame($byId, $connector->getConnection('foo'));
+    }
+
     public function testGetConnectionInvalid(): void
     {
         $this->expectException(ConnectionNotFoundException::class);
