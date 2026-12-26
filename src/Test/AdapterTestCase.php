@@ -21,10 +21,13 @@
 namespace Fusio\Engine\Test;
 
 use Fusio\Engine\ActionInterface;
+use Fusio\Engine\ConfigurableInterface;
 use Fusio\Engine\ConnectionInterface;
+use Fusio\Engine\Form\Builder;
 use Fusio\Engine\Generator;
 use Fusio\Engine\Identity;
 use Fusio\Engine\Payment;
+use Fusio\Model\Common\FormElement;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -65,6 +68,28 @@ abstract class AdapterTestCase extends TestCase
         $generators = $container->get('generators')->getServices();
         foreach ($generators as $generator) {
             $this->assertInstanceOf(Generator\ProviderInterface::class, $generator);
+        }
+    }
+
+    public function testConfigure(): void
+    {
+        $container = $this->getContainer();
+        $elementFactory = $this->getFormElementFactory();
+
+        $services = [
+            ...$container->get('connections')->getServices(),
+            ...$container->get('actions')->getServices(),
+        ];
+
+        foreach ($services as $service) {
+            if (!$service instanceof ConfigurableInterface) {
+                continue;
+            }
+
+            $builder = new Builder();
+            $service->configure($builder, $elementFactory);
+
+            $this->assertContainsOnlyInstancesOf(FormElement::class, $builder->getForm()->getElements(), $service::class);
         }
     }
 }
