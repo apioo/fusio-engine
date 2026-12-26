@@ -79,6 +79,7 @@ abstract class AdapterTestCase extends TestCase
         $services = [
             ...$container->get('connections')->getServices(),
             ...$container->get('actions')->getServices(),
+            ...$container->get('generators')->getServices(),
         ];
 
         foreach ($services as $service) {
